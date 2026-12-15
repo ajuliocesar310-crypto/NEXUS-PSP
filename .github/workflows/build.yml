@@ -11,7 +11,7 @@ jobs:
     container: pspdev/pspdev:latest
     steps:
       - name: Install validation dependency
-        run: apk add --no-cache python3
+        run: apk add --no-cache python3 build-base
       - uses: actions/checkout@v4
       - name: Test version parser
         run: cc -Wall -Wextra -Werror -I src tests/test_version.c src/version.c -o /tmp/test-version && /tmp/test-version
