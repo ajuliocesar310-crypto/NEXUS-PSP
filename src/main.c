@@ -10,7 +10,7 @@
 
 PSP_MODULE_INFO("Nexus PSP", 0, 1, 0);
 PSP_MAIN_THREAD_ATTR(PSP_THREAD_ATTR_USER);
-PSP_HEAP_SIZE_KB(1024);
+PSP_HEAP_SIZE_KB(4096);
 
 /* PSP pixels are ABGR. Draw to uncached VRAM so writes reach the display. */
 #define RGB(r,g,b) (0xff000000u | (r) | ((g)<<8) | ((b)<<16))
