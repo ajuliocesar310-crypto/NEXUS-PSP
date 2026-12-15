@@ -1,5 +1,13 @@
 # Histórico de alterações
 
+## 0.3.0 — experimental (2026-12-15)
+
+- Interface reorganizada como loja: categorias laterais, cartões em grade, detalhes e indicadores de conteúdo fictício.
+- Fonte proporcional com suavização e suporte aos acentos usados na interface; logo reamostrada.
+- Controles atualizados: cima/baixo alternam categorias e esquerda/direita percorrem itens.
+- Renderização exercitada em teste local simulado; build PSPDEV e pacote verificados no GitHub Actions. Não houve teste no PPSSPP para esta versão.
+- Conteúdo, capas, rede e downloads continuam fictícios ou pendentes; não há jogos incluídos.
+
 ## 0.2.0 — experimental (2026-12-15)
 
 - Interface grafica refeita com logo enviada, visual azul/ciano, categorias, lista, painel de destaque e detalhes.

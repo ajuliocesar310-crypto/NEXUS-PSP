@@ -2,6 +2,7 @@
 #include <pspctrl.h>
 #include <pspdisplay.h>
 #include <stdio.h>
+#include <string.h>
 #include "catalog.h"
 #include "font.h"
 #include "logo.h"
@@ -12,12 +13,10 @@ PSP_HEAP_SIZE_KB(1024);
 
 /* PSP pixels are ABGR. Draw to uncached VRAM so writes reach the display. */
 #define RGB(r,g,b) (0xff000000u | (r) | ((g)<<8) | ((b)<<16))
-#define WHITE RGB(242,248,255)
-#define MUTED RGB(150,180,205)
-#define ACCENT RGB(91,219,255)
-#define PANEL RGB(12,33,57)
-#define PANEL2 RGB(18,48,76)
-#define EDGE RGB(47,88,119)
+#define WHITE RGB(242,247,253)
+#define MUTED RGB(164,187,209)
+#define ACCENT RGB(103,218,255)
+#define PANEL RGB(24,41,65)
 #define STRIDE 512
 static volatile unsigned int *const vram = (volatile unsigned int *)0x44000000;
 
@@ -34,30 +33,53 @@ static void setup_callbacks(void) {
 }
 static void rect(int x, int y, int w, int h, unsigned int c) {
     int xx, yy;
-    if (x < 0) { w += x; x = 0; } if (y < 0) { h += y; y = 0; }
-    if (x + w > 480) w = 480 - x; if (y + h > 272) h = 272 - y;
+    if (x < 0) { w += x; x = 0; }
+    if (y < 0) { h += y; y = 0; }
+    if (x + w > 480) w = 480 - x;
+    if (y + h > 272) h = 272 - y;
     for (yy = y; yy < y+h; ++yy) for (xx = x; xx < x+w; ++xx) vram[yy*STRIDE+xx] = c;
 }
-static void text(int x, int y, const char *s, unsigned int color, int scale, int maxwidth) {
-    int row, col, sx, sy, start = x;
-    while (*s && x + 7 * scale <= start + maxwidth) {
-        unsigned char ch = (unsigned char)*s++;
-        if (ch < 32 || ch > 126) ch = '?';
-        for (row=0; row<10; ++row) for (col=0; col<7; ++col)
-            if (font_bits[ch-32][row] & (1 << (6-col)))
-                for (sy=0; sy<scale; ++sy) for (sx=0; sx<scale; ++sx) {
-                    int px=x+col*scale+sx, py=y+row*scale+sy;
-                    if (px>=0 && px<480 && py>=0 && py<272) vram[py*STRIDE+px]=color;
-                }
-        x += 7*scale;
+/* Glyphs are 4-bit alpha masks, blended against the actual background. */
+static void blend_pixel(int x, int y, unsigned int color, int alpha) {
+    unsigned int bg, r, g, b;
+    if (x<0 || x>=480 || y<0 || y>=272 || !alpha) return;
+    bg=vram[y*STRIDE+x];
+    r=((color&255)*alpha+(bg&255)*(15-alpha)+7)/15;
+    g=(((color>>8)&255)*alpha+((bg>>8)&255)*(15-alpha)+7)/15;
+    b=(((color>>16)&255)*alpha+((bg>>16)&255)*(15-alpha)+7)/15;
+    vram[y*STRIDE+x]=RGB(r,g,b);
+}
+/* Accept UTF-8 characters in Latin-1; unsupported characters use '?'. */
+static unsigned int next_char(const char **str) {
+    const unsigned char *s=(const unsigned char *)*str;
+    unsigned int c=*s++;
+    if (c>=0xc2 && c<=0xc3 && (*s&0xc0)==0x80) { c=((c&31)<<6)|(*s++&63); }
+    else if (c>=128) { while ((*s&0xc0)==0x80) ++s; c='?'; }
+    *str=(const char *)s;
+    return (c>=32 && c<=255)?c:'?';
+}
+static int text_width(const char *s, int large) {
+    int w=0;
+    while (*s) { unsigned int c=next_char(&s)-32; w+=large?large_advance[c]:regular_advance[c]; }
+    return w;
+}
+static void text(int x, int y, const char *s, unsigned int color, int large, int maxwidth) {
+    int row,col,start=x, width=large?19:13, height=large?23:16;
+    while (*s) {
+        unsigned int c=next_char(&s)-32;
+        int advance=large?large_advance[c]:regular_advance[c];
+        const unsigned char *glyph=large?large_glyphs[c]:regular_glyphs[c];
+        if (x+advance > start+maxwidth) break;
+        for (row=0;row<height;++row) for (col=0;col<width && x+col<start+maxwidth;++col)
+            blend_pixel(x+col,y+row,color,glyph[row*width+col]);
+        x+=advance;
     }
 }
 static void logo(int x, int y) {
-    int xx, yy;
-    for (yy=0; yy<40; ++yy) for (xx=0; xx<72; ++xx) {
-        unsigned short p = logo_pixels[yy*2*144+xx*2];
-        int r=(p&31)*255/31, g=((p>>5)&63)*255/63, b=((p>>11)&31)*255/31;
-        vram[(y+yy)*STRIDE+x+xx] = RGB(r,g,b);
+    int xx,yy;
+    for (yy=0;yy<40;++yy) for (xx=0;xx<72;++xx) {
+        unsigned short p=logo_pixels[yy*72+xx];
+        vram[(y+yy)*STRIDE+x+xx]=RGB((p&31)*255/31,((p>>5)&63)*255/63,((p>>11)&31)*255/31);
     }
 }
 static int visible(int index, int category) { return category == 5 || items[index].category == category; }
@@ -68,107 +90,137 @@ static int count_items(int category) {
 }
 static const CatalogItem *item_at(int category, int selected) {
     int i;
-    if (category >= 6 || selected < 0) return NULL;
+    if (category>=6 || selected<0) return NULL;
     for (i=0;i<item_count;++i) if (visible(i,category) && selected--==0) return &items[i];
     return NULL;
 }
-static void backdrop(void) {
-    int y, x;
-    for (y=0;y<272;++y) {
-        unsigned int c=RGB(4+y/45,13+y/18,29+y/9);
-        for (x=0;x<480;++x) vram[y*STRIDE+x]=c;
-    }
-    /* Quiet horizontal ribbons evoke the PSP without sacrificing readability. */
-    for (x=0;x<480;++x) {
-        int yy=210 + ((x-240)*(x-240))/9000;
-        rect(x,yy,1,1,RGB(24,73,110));
-        rect(x,yy+12,1,1,RGB(20,60,94));
+static void background(void) {
+    int y;
+    for (y=0;y<272;++y) rect(0,y,480,1,RGB(5,22+y/50,49+y/20));
+}
+static void header(void) {
+    rect(0,0,480,46,RGB(3,11,23)); logo(6,3);
+    text(87,4,"Nexus PSP",WHITE,1,150);
+    text(88,27,"Seu universo PSP, em um só lugar.",MUTED,0,260);
+    text(417,16,"Offline",ACCENT,0,58);
+    rect(0,45,480,1,RGB(35,89,130));
+}
+static void sidebar(int category) {
+    static const char *const labels[]={"Jogos homebrew","Demos","Aplicativos","Emuladores","Ferramentas","Novidades","Favoritos","Biblioteca"};
+    int i;
+    rect(0,46,131,198,RGB(4,17,35));
+    text(12,52,"CATEGORIAS",MUTED,0,112);
+    for (i=0;i<8;++i) {
+        int y=72+i*20;
+        if (i==category) { rect(0,y,131,19,RGB(22,67,103)); rect(0,y,3,19,ACCENT); }
+        text(12,y+1,labels[i],i==category?WHITE:MUTED,0,115);
     }
 }
-static void cover(int x, int y, int w, int h, int category) {
-    static const unsigned int colors[] = {0xff9e5e1b,0xffb4833c,0xffa57927,0xffa35149,0xff8e6e43};
-    char label[4];
-    unsigned int c=colors[(category >= 0 && category < 5) ? category : 0];
-    rect(x,y,w,h,c); rect(x+3,y+3,w-6,h-6,PANEL);
-    rect(x+8,y+10,w-16,2,c);
-    snprintf(label,sizeof(label),"%02d",category+1);
-    text(x+8,y+h/2-4,label,ACCENT,2,w-12);
-    text(x+8,y+h-15,"DEMO",MUTED,1,w-12);
+/* Stylised placeholders, not actual game artwork. */
+static void artwork(int x, int y, int w, int h, int category) {
+    int yy,xx,k=category%5;
+    static const int base[5][3]={{20,92,136},{40,73,133},{32,100,117},{68,69,124},{27,91,128}};
+    for (yy=0; yy<h; ++yy) {
+        int r=base[k][0]+yy/5, g=base[k][1]+yy/6, b=base[k][2]+yy/5;
+        rect(x,y+yy,w,1,RGB(r,g,b));
+    }
+    /* Abstract lines distinguish samples without implying licensed cover art. */
+    for (xx=0;xx<w;++xx) {
+        int curve=(xx*xx)/(w*2+1);
+        int line=y+h-20-curve+(k*3);
+        rect(x+xx,line,1,2,RGB(86,181,213));
+        rect(x+xx,line+9,1,1,RGB(63,144,180));
+    }
+    rect(x+7,y+7,69,17,RGB(6,27,49));
+    text(x+12,y+7,"EXEMPLO",WHITE,0,62);
+    text(x+8,y+h-23,"NEXUS",WHITE,1,w-12);
 }
-static void draw(int category, int selected, int details) {
-    const CatalogItem *item=item_at(category,selected);
-    int i,n=count_items(category); char buf[64];
-    backdrop();
-    rect(0,0,480,46,RGB(3,11,22)); logo(10,3);
-    text(94,9,"NEXUS PSP",WHITE,2,180);
-    text(95,30,"SEU UNIVERSO PSP, EM UM SO LUGAR",MUTED,1,280);
-    text(403,17,"OFFLINE",ACCENT,1,70);
-    rect(0,46,480,1,EDGE);
-    text(15,54,"<",ACCENT,2,14);
-    text(36,57,categories[category],WHITE,1,230);
-    snprintf(buf,sizeof(buf),"%d / %d",category+1,category_count);
-    text(411,57,buf,MUTED,1,55); text(458,54,">",ACCENT,2,14);
-    rect(15,72,450,1,EDGE);
-    if (details && item) {
-        cover(18,86,101,118,item->category);
-        text(135,88,"DETALHES  /  EXEMPLO FICTICIO",ACCENT,1,320);
-        text(135,107,item->title,WHITE,2,330);
-        text(135,135,item->description,MUTED,1,330);
-        snprintf(buf,sizeof(buf),"Autor: %s  |  Versao: %s",item->author,item->version);
-        text(135,154,buf,WHITE,1,330);
-        rect(135,180,322,25,PANEL2);
-        text(144,188,"DOWNLOAD E CAPAS: EM DESENVOLVIMENTO",ACCENT,1,305);
-        text(19,220,"Este item e apenas uma demonstracao visual.",MUTED,1,440);
-        text(18,252,"O  VOLTAR",WHITE,1,150);
-    } else {
-        text(18,80,category>=6?"EM DESENVOLVIMENTO":"EXPLORAR CATALOGO",ACCENT,1,260);
-        if (n==0) {
-            rect(18,101,444,108,PANEL);
-            text(33,121,category==6?"Seus favoritos aparecerao aqui.":"Sua biblioteca aparecera aqui.",WHITE,1,410);
-            text(33,144,"Esta funcao ainda nao esta disponivel.",MUTED,1,410);
-            text(33,163,"Nenhum dado e salvo nesta versao.",MUTED,1,410);
-        } else {
-            int first = selected >= 5 ? selected-4 : 0;
-            for (i=first;i<n && i<first+5;++i) {
-                const CatalogItem *entry=item_at(category,i); int y=98+(i-first)*24;
-                rect(18,y,227,21,i==selected?PANEL2:PANEL);
-                if (i==selected) rect(18,y,3,21,ACCENT);
-                text(28,y+5,entry->title,i==selected?WHITE:MUTED,1,195);
-                if (i==selected) text(228,y+5,">",ACCENT,1,7);
-            }
-            rect(257,98,205,120,PANEL);
-            if (item) {
-                cover(268,108,55,72,item->category);
-                text(334,110,"FICTICIO",ACCENT,1,116);
-                text(334,128,item->title,WHITE,1,119);
-                text(334,151,"SEM DOWNLOAD",MUTED,1,119);
-                text(268,193,"X  VER DETALHES",WHITE,1,175);
-            }
+/* Split a short title at a word boundary, preserving UTF-8 byte sequences. */
+static void card_title(int x,int y,const char *title,int width) {
+    char first[80],second[80]; const char *space=title; int best=0;
+    size_t n=strlen(title);
+    if (text_width(title,0)<=width) { text(x,y,title,WHITE,0,width); return; }
+    while ((space=strchr(space,' '))!=NULL) {
+        int len=(int)(space-title);
+        if (len>0 && len<(int)sizeof(first)) {
+            memcpy(first,title,len); first[len]=0;
+            if (text_width(first,0)<=width) best=len;
         }
-        text(18,229,"Catalogo ficticio  |  Online e downloads pendentes",MUTED,1,440);
-        rect(0,244,480,1,EDGE);
-        text(18,252,"ESQ/DIR CATEGORIA",WHITE,1,130);
-        text(165,252,"CIMA/BAIXO ITEM",WHITE,1,120);
-        text(317,252,"X DETALHES",WHITE,1,105);
+        ++space;
+    }
+    if (!best) { text(x,y,title,WHITE,0,width); return; }
+    memcpy(first,title,best); first[best]=0;
+    snprintf(second,sizeof(second),"%s",title+best+1);
+    (void)n;
+    text(x,y,first,WHITE,0,width); text(x,y+15,second,WHITE,0,width);
+}
+static void card(int x,int y,const CatalogItem *item,int selected) {
+    if (selected) rect(x-2,y-2,106,142,ACCENT);
+    rect(x,y,102,138,PANEL);
+    artwork(x,y,102,72,item->category);
+    card_title(x+7,y+76,item->title,88);
+    text(x+7,y+111,"Fictício",MUTED,0,88);
+    rect(x,y+127,102,11,RGB(34,57,80));
+    /* The visible label is information, not a working purchase button. */
+}
+static void details(const CatalogItem *item) {
+    char info[96];
+    text(17,54,"Detalhes do conteúdo",WHITE,1,330);
+    artwork(18,86,127,113,item->category);
+    text(162,85,"CONTEÚDO FICTÍCIO",ACCENT,0,300);
+    text(162,104,item->title,WHITE,1,300);
+    text(162,135,item->description,MUTED,0,300);
+    snprintf(info,sizeof(info),"Autor: %s   |   Versão: %s",item->author,item->version);
+    text(162,158,info,WHITE,0,300);
+    rect(162,185,300,31,RGB(24,50,76));
+    text(171,191,"Downloads ainda não disponíveis",MUTED,0,285);
+    text(18,224,"A arte é ilustrativa. Nenhum jogo está incluído.",MUTED,0,445);
+}
+static void draw(int category,int selected,int detail) {
+    const CatalogItem *item=item_at(category,selected); int n=count_items(category),i;
+    char count[64];
+    background(); header();
+    if (detail && item) details(item);
+    else {
+        int first=(selected/3)*3;
+        sidebar(category);
+        text(144,50,categories[category],WHITE,1,325);
+        if (n) {
+            snprintf(count,sizeof(count),"%d-%d de %d exemplos  |  sem downloads",first+1,first+3<n?first+3:n,n);
+            text(145,76,count,MUTED,0,320);
+            for (i=first;i<n && i<first+3;++i) card(145+(i-first)*107,97,item_at(category,i),i==selected);
+        } else {
+            rect(144,94,320,123,PANEL);
+            text(157,108,category==6?"Seus favoritos":"Sua biblioteca",WHITE,1,290);
+            text(157,142,"Esta função ainda não está disponível.",MUTED,0,290);
+            text(157,162,"Nenhum conteúdo salvo por enquanto.",MUTED,0,290);
+        }
+    }
+    rect(0,244,480,28,RGB(3,12,24));
+    if (detail) text(15,249,"O  Voltar para a loja",WHITE,0,440);
+    else {
+        text(10,249,"Cima/Baixo: categorias",WHITE,0,145);
+        text(165,249,"Esq/Dir: itens",WHITE,0,100);
+        text(285,249,"X: detalhes",WHITE,0,100);
     }
 }
 int main(void) {
     SceCtrlData pad; unsigned int previous=0,pressed;
-    int category=0,selected=0,details=0,dirty=1;
+    int category=5,selected=0,detail=0,dirty=1;
     setup_callbacks();
     sceDisplaySetMode(0,480,272);
     sceDisplaySetFrameBuf((void *)0x04000000,STRIDE,PSP_DISPLAY_PIXEL_FORMAT_8888,PSP_DISPLAY_SETBUF_IMMEDIATE);
     sceCtrlSetSamplingCycle(0); sceCtrlSetSamplingMode(PSP_CTRL_MODE_DIGITAL);
     while (1) {
-        if (dirty) { draw(category,selected,details); dirty=0; }
+        if (dirty) { draw(category,selected,detail); dirty=0; }
         sceDisplayWaitVblankStart(); sceCtrlPeekBufferPositive(&pad,1);
         pressed=pad.Buttons & ~previous; previous=pad.Buttons;
-        if (details) { if (pressed & PSP_CTRL_CIRCLE) { details=0; dirty=1; } }
-        else if (pressed & PSP_CTRL_LEFT) { category=(category+category_count-1)%category_count; selected=0; dirty=1; }
-        else if (pressed & PSP_CTRL_RIGHT) { category=(category+1)%category_count; selected=0; dirty=1; }
-        else if ((pressed & PSP_CTRL_UP) && selected>0) { --selected; dirty=1; }
-        else if ((pressed & PSP_CTRL_DOWN) && selected+1<count_items(category)) { ++selected; dirty=1; }
-        else if ((pressed & PSP_CTRL_CROSS) && count_items(category)>0) { details=1; dirty=1; }
+        if (detail) { if (pressed & PSP_CTRL_CIRCLE) { detail=0; dirty=1; } }
+        else if (pressed & PSP_CTRL_UP) { category=(category+category_count-1)%category_count; selected=0; dirty=1; }
+        else if (pressed & PSP_CTRL_DOWN) { category=(category+1)%category_count; selected=0; dirty=1; }
+        else if ((pressed & PSP_CTRL_LEFT) && selected>0) { --selected; dirty=1; }
+        else if ((pressed & PSP_CTRL_RIGHT) && selected+1<count_items(category)) { ++selected; dirty=1; }
+        else if ((pressed & PSP_CTRL_CROSS) && count_items(category)>0) { detail=1; dirty=1; }
     }
     return 0;
 }

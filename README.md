@@ -6,16 +6,16 @@ Aplicativo homebrew para PSP, projetado para ser executado a partir da lista de 
 
 ## Estado atual: protótipo experimental em desenvolvimento
 
-- Interface grafica leve inspirada em lojas de console, com logo, oito categorias e detalhes de itens.
+- Interface gráfica inspirada em lojas de console, com fonte suavizada, navegação lateral, cartões ilustrativos e detalhes de itens.
 - Catálogo offline compilado, contendo **apenas exemplos fictícios**, sem arquivos de jogos ou direitos de distribuição associados. Novidades reúne esses exemplos, não notícias reais.
 - Favoritos e biblioteca são telas identificadas como pendentes. Capas, configurações, pesquisa, catálogo online, download, verificação e instalação **não estão implementados**. Não há conexão de rede.
 - `catalog/example.json` é uma proposta de formato para o futuro; o aplicativo ainda não a lê.
 
-Um usuário relatou que a versão 0.1.0 funcionou; plataforma e testes específicos não foram informados. A versão 0.2.0 ainda não foi testada em PPSSPP pela equipe de desenvolvimento. Compatibilidade com PSP físico também não foi testada. Consulte a release correspondente para resultados específicos; não há garantia de funcionamento até o teste real.
+Um usuário relatou que a versão 0.1.0 funcionou; plataforma e testes específicos não foram informados. A versão 0.3.0 ainda não foi testada em PPSSPP pela equipe de desenvolvimento. Compatibilidade com PSP físico também não foi testada. Consulte a release correspondente para resultados específicos; não há garantia de funcionamento até o teste real.
 
 ## Controles
 
-Esquerda/direita selecionam a categoria; cima/baixo selecionam o item; X abre detalhes e O volta. Use o comando do emulador para sair.
+Cima/baixo selecionam a categoria; esquerda/direita selecionam o item; X abre detalhes e O volta. Novidades é a tela inicial e reúne os exemplos fictícios. Use o comando do emulador para sair.
 
 ## Instalação quando houver build disponível
 
@@ -44,3 +44,5 @@ O verificador inspeciona cabeçalho, offsets, PARAM.SFO e assinatura do executá
 ## Conteúdo e licença
 
 O código está sob [MIT](LICENSE). Apenas conteúdo legalmente redistribuível ou autorizado deve integrar o catálogo real; direitos de terceiros não são concedidos por esta licença. Nexus PSP é independente e não é afiliado à Sony ou ao PPSSPP.
+
+A tela usa a resolução nativa do PSP (480 × 272); a fonte é suavizada, mas a nitidez final depende da escala e dos filtros escolhidos no PPSSPP. A fonte DejaVu Sans foi usada para gerar os glifos, conforme a licença em `assets/DEJAVU-LICENSE.txt`; `tools/generate_font.py` permite regenerá-los com Pillow.

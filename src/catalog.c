@@ -7,10 +7,10 @@ const char *const categories[] = {
 };
 const int category_count = sizeof(categories) / sizeof(categories[0]);
 const CatalogItem items[] = {
-    {"Aventura Nexus", "Exemplo ficticio de jogo independente.", "Nexus PSP", "demo", 0},
-    {"Horizonte Azul", "Exemplo ficticio de uma demonstracao.", "Nexus PSP", "demo", 1},
-    {"Organizador PSP", "Exemplo ficticio de aplicativo.", "Nexus PSP", "demo", 2},
-    {"Emulador Exemplo", "Exemplo ficticio; nenhum arquivo incluido.", "Nexus PSP", "demo", 3},
-    {"Ferramenta Exemplo", "Exemplo ficticio de ferramenta.", "Nexus PSP", "demo", 4}
+    {"Aventura Nexus", "Exemplo fictício de jogo independente.", "Nexus PSP", "demo", 0},
+    {"Horizonte Azul", "Exemplo fictício de uma demonstração.", "Nexus PSP", "demo", 1},
+    {"Organizador PSP", "Exemplo fictício de aplicativo.", "Nexus PSP", "demo", 2},
+    {"Emulador Exemplo", "Exemplo fictício; nenhum arquivo incluído.", "Nexus PSP", "demo", 3},
+    {"Ferramenta Exemplo", "Exemplo fictício de ferramenta.", "Nexus PSP", "demo", 4}
 };
 const int item_count = sizeof(items) / sizeof(items[0]);

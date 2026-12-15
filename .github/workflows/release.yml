@@ -3,7 +3,7 @@ on:
   workflow_dispatch:
   push:
     branches: [arena/1be69006-nexus-psp]
-    paths: [release/v0.2.0.md]
+    paths: [release/v0.3.0.md]
 permissions:
   contents: write
 jobs:
@@ -24,4 +24,4 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
-        run: gh release create v0.2.0 EBOOT.PBP NexusPSP.zip --target "$GITHUB_SHA" --title 'Nexus PSP 0.2.0 — experimental' --notes-file release/v0.2.0.md --prerelease
+        run: gh release create v0.3.0 EBOOT.PBP NexusPSP.zip --target "$GITHUB_SHA" --title 'Nexus PSP 0.3.0 — experimental' --notes-file release/v0.3.0.md --prerelease
