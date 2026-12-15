@@ -11,7 +11,7 @@ int main(void) {
     assert(parse("1.0.0",&b)); assert(version_compare(b,a)>0);
     assert(!parse("0.04.0",&b)); assert(!parse("-1.0.0",&b));
     assert(!parse("0.4.0-beta",&b)); assert(!parse("0.4",&b));
-    assert(!parse("0.4.0\nextra",&b)); assert(!parse("1000.0.0",&b));
+    assert(!parse("0.4.0\r",&b)); assert(!parse("0.4.0\nextra",&b)); assert(!parse("1000.0.0",&b));
     assert(!version_parse("1.2.3\0x",7,&b));
     puts("version parser tests passed"); return 0;
 }

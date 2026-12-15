@@ -3,7 +3,7 @@ on:
   workflow_dispatch:
   push:
     branches: [arena/1be69006-nexus-psp]
-    paths: [release/v0.3.0.md]
+    paths: [release/v0.4.0.md]
 permissions:
   contents: write
 jobs:
@@ -13,10 +13,12 @@ jobs:
     container: pspdev/pspdev:latest
     steps:
       - name: Install dependencies
-        run: apk add --no-cache python3 github-cli
+        run: apk add --no-cache python3 github-cli build-base curl
       - uses: actions/checkout@v4
       - name: Build and validate
         run: |
+          cc -Wall -Wextra -Werror -I src tests/test_version.c src/version.c -o /tmp/test-version
+          /tmp/test-version
           make
           python3 tools/validate_pbp.py EBOOT.PBP
           python3 tools/package.py
@@ -24,4 +26,20 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
-        run: gh release create v0.3.0 EBOOT.PBP NexusPSP.zip --target "$GITHUB_SHA" --title 'Nexus PSP 0.3.0 — experimental' --notes-file release/v0.3.0.md --prerelease
+        run: gh release create v0.4.0 EBOOT.PBP NexusPSP.zip --target "$GITHUB_SHA" --title 'Nexus PSP 0.4.0 — experimental' --notes-file release/v0.4.0.md --prerelease
+      - name: Publish version metadata after release
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git fetch origin "$GITHUB_REF_NAME"
+          test "$(git rev-parse FETCH_HEAD)" = "$GITHUB_SHA"
+          printf '0.4.0\n' > update/latest.txt
+          git add update/latest.txt
+          if ! git diff --cached --quiet; then
+            git commit -m 'Publish update metadata for v0.4.0'
+            git push origin HEAD:refs/heads/arena/1be69006-nexus-psp
+          fi
+      - name: Verify public version endpoint
+        run: |
+          curl --fail --silent --show-error --retry 5 --retry-delay 3 --retry-all-errors --max-time 20 'https://raw.githubusercontent.com/ajuliocesar310-crypto/NEXUS-PSP/refs/heads/arena/1be69006-nexus-psp/update/latest.txt' -o /tmp/latest.txt
+          test "$(cat /tmp/latest.txt)" = '0.4.0'

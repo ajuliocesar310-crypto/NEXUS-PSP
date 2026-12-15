@@ -26,7 +26,8 @@
 
 Capas, rede, downloads, instalação, favoritos persistentes e biblioteca não foram implementados. Não há testes de inicialização ou navegação no PPSSPP disponíveis nesta revisão até serem executados e documentados. O build e a verificação estrutural foram aprovados no GitHub Actions. Inicialização e navegação não foram testadas em emulador.
 
-## Em desenvolvimento — consulta experimental de atualização
+## 0.4.0 — experimental (2026-12-15)
 
-- Primeira etapa: comparação de versão em segundo plano e aviso no cabeçalho, sem download nem instalação.
-- Parser de versão testado localmente. Rede, TLS e inicialização no PPSSPP ainda não foram testados.
+- Primeira etapa: comparação de versão em segundo plano, HTTPS com certificados e aviso no cabeçalho, sem download nem instalação.
+- ZIP inclui certificados necessários para a consulta; publicação da versão após a release.
+- Parser de versão testado localmente e no CI. Rede, TLS e inicialização no PPSSPP ainda não foram testados.

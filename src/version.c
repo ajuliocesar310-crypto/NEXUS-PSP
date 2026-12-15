@@ -14,8 +14,11 @@ int version_parse(const char *s, size_t length, NexusVersion *out) {
         values[part]=value;
         if (part<2 && (i>=length || s[i++]!='.')) return 0;
     }
-    if (i<length && s[i]=='\r') ++i;
-    if (i<length && s[i]=='\n') ++i;
+    if (i<length && s[i]=='\r') {
+        ++i;
+        if (i>=length || s[i]!='\n') return 0;
+        ++i;
+    } else if (i<length && s[i]=='\n') ++i;
     if (i!=length) return 0;
     out->major=values[0]; out->minor=values[1]; out->patch=values[2];
     return 1;
