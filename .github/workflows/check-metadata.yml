@@ -1,0 +1,16 @@
+name: Check update metadata
+on:
+  push:
+    branches: [arena/1be69006-nexus-psp]
+    paths: [update/latest.txt]
+permissions:
+  contents: read
+jobs:
+  endpoint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check published version over HTTPS
+        run: |
+          curl --fail --silent --show-error --retry 5 --retry-delay 3 --retry-all-errors --max-time 20 'https://raw.githubusercontent.com/ajuliocesar310-crypto/NEXUS-PSP/refs/heads/arena/1be69006-nexus-psp/update/latest.txt' -o /tmp/latest.txt
+          cmp update/latest.txt /tmp/latest.txt

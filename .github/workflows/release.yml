@@ -28,17 +28,16 @@ jobs:
           GH_REPO: ${{ github.repository }}
         run: gh release create v0.4.0 EBOOT.PBP NexusPSP.zip --target "$GITHUB_SHA" --title 'Nexus PSP 0.4.0 — experimental' --notes-file release/v0.4.0.md --prerelease
       - name: Publish version metadata after release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
         run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git fetch origin "$GITHUB_REF_NAME"
-          test "$(git rev-parse FETCH_HEAD)" = "$GITHUB_SHA"
-          printf '0.4.0\n' > update/latest.txt
-          git add update/latest.txt
-          if ! git diff --cached --quiet; then
-            git commit -m 'Publish update metadata for v0.4.0'
-            git push origin HEAD:refs/heads/arena/1be69006-nexus-psp
-          fi
+          head=$(gh api "repos/$GH_REPO/git/ref/heads/arena/1be69006-nexus-psp" --jq '.object.sha')
+          test "$head" = "$GITHUB_SHA"
+          old_sha=$(git rev-parse "$GITHUB_SHA:update/latest.txt" 2>/dev/null || true)
+          export OLD_SHA="$old_sha"
+          python3 -c 'import base64,json,os; data={"message":"Publish update metadata for v0.4.0", "branch":"arena/1be69006-nexus-psp", "content":base64.b64encode(b"0.4.0\n").decode()}; sha=os.environ.get("OLD_SHA"); data.update({"sha":sha} if sha else {}); print(json.dumps(data))' > /tmp/metadata.json
+          gh api --method PUT "repos/$GH_REPO/contents/update/latest.txt" --input /tmp/metadata.json
       - name: Verify public version endpoint
         run: |
           curl --fail --silent --show-error --retry 5 --retry-delay 3 --retry-all-errors --max-time 20 'https://raw.githubusercontent.com/ajuliocesar310-crypto/NEXUS-PSP/refs/heads/arena/1be69006-nexus-psp/update/latest.txt' -o /tmp/latest.txt
