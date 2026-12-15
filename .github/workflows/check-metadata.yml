@@ -2,7 +2,7 @@ name: Check update metadata
 on:
   push:
     branches: [arena/1be69006-nexus-psp]
-    paths: [update/latest.txt]
+    paths: [update/latest.txt, .github/workflows/check-metadata.yml, assets/ca-bundle.pem]
 permissions:
   contents: read
 jobs:
@@ -12,5 +12,5 @@ jobs:
       - uses: actions/checkout@v4
       - name: Check published version over HTTPS
         run: |
-          curl --fail --silent --show-error --retry 5 --retry-delay 3 --retry-all-errors --max-time 20 'https://raw.githubusercontent.com/ajuliocesar310-crypto/NEXUS-PSP/refs/heads/arena/1be69006-nexus-psp/update/latest.txt' -o /tmp/latest.txt
+          curl --cacert assets/ca-bundle.pem --fail --silent --show-error --retry 5 --retry-delay 3 --retry-all-errors --max-time 20 'https://raw.githubusercontent.com/ajuliocesar310-crypto/NEXUS-PSP/refs/heads/arena/1be69006-nexus-psp/update/latest.txt' -o /tmp/latest.txt
           cmp update/latest.txt /tmp/latest.txt
