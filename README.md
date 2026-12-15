@@ -6,12 +6,12 @@ Aplicativo homebrew para PSP, projetado para ser executado a partir da lista de 
 
 ## Estado atual: protótipo experimental em desenvolvimento
 
-- Menu textual leve inspirado no XMB, com oito categorias e detalhes de itens.
+- Interface grafica leve inspirada em lojas de console, com logo, oito categorias e detalhes de itens.
 - Catálogo offline compilado, contendo **apenas exemplos fictícios**, sem arquivos de jogos ou direitos de distribuição associados. Novidades reúne esses exemplos, não notícias reais.
 - Favoritos e biblioteca são telas identificadas como pendentes. Capas, configurações, pesquisa, catálogo online, download, verificação e instalação **não estão implementados**. Não há conexão de rede.
 - `catalog/example.json` é uma proposta de formato para o futuro; o aplicativo ainda não a lê.
 
-A execução e navegação em PPSSPP para Android e Windows ainda não foram testadas. Compatibilidade com PSP físico também não foi testada. Consulte a release correspondente para resultados específicos; não há garantia de funcionamento até o teste real.
+Um usuário relatou que a versão 0.1.0 funcionou; plataforma e testes específicos não foram informados. A versão 0.2.0 ainda não foi testada em PPSSPP pela equipe de desenvolvimento. Compatibilidade com PSP físico também não foi testada. Consulte a release correspondente para resultados específicos; não há garantia de funcionamento até o teste real.
 
 ## Controles
 
@@ -19,8 +19,8 @@ Esquerda/direita selecionam a categoria; cima/baixo selecionam o item; X abre de
 
 ## Instalação quando houver build disponível
 
-1. Baixe `EBOOT.PBP` da release oficial ou do artefato do GitHub Actions para a revisão desejada.
-2. Copie-o para `PSP/GAME/NEXUSPSP/EBOOT.PBP` na pasta de armazenamento utilizada pelo PPSSPP.
+1. Baixe `NexusPSP.zip` da release oficial ou do artefato do GitHub Actions.
+2. Extraia a pasta `NEXUSPSP` do ZIP para `PSP/GAME/` no armazenamento utilizado pelo PPSSPP. O caminho final deve ser `PSP/GAME/NEXUSPSP/EBOOT.PBP`. Também é possível baixar o EBOOT separadamente e criar a pasta manualmente.
 3. Abra a lista de jogos do PPSSPP e selecione Nexus PSP.
 
 Um artefato de CI é uma compilação de desenvolvimento, não uma release oficial.
@@ -32,13 +32,14 @@ Instale PSPDEV/PSPSDK e disponibilize `psp-config` e as ferramentas PSP no `PATH
 ```sh
 make
 python3 tools/validate_pbp.py EBOOT.PBP
+python3 tools/package.py
 ```
 
 O verificador inspeciona cabeçalho, offsets, PARAM.SFO e assinatura do executável, mas não prova que o programa inicia. O workflow `PSP build` usa a imagem oficial `pspdev/pspdev`, valida o arquivo e publica um artefato de CI. Uma release oficial só deve ser publicada após build bem-sucedido e documentação honesta dos testes e limitações. Consulte [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Organização
 
-`src/` contém interface e catálogo; `catalog/` documenta a proposta online; `tools/` contém o verificador PBP; `.github/workflows/` automatiza a compilação. Histórico em [CHANGELOG.md](CHANGELOG.md).
+`assets/` contém a logo enviada e o ícone; `src/` contém interface e catálogo; `catalog/` documenta a proposta online; `tools/` contém o verificador PBP; `.github/workflows/` automatiza a compilação. Histórico em [CHANGELOG.md](CHANGELOG.md).
 
 ## Conteúdo e licença
 

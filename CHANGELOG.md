@@ -1,5 +1,12 @@
 # Histórico de alterações
 
+## 0.2.0 — experimental (2026-12-15)
+
+- Interface grafica refeita com logo enviada, visual azul/ciano, categorias, lista, painel de destaque e detalhes.
+- Icone do aplicativo e pacote de instalacao `NexusPSP.zip` com `NEXUSPSP/EBOOT.PBP`.
+- Catalogo continua ficticio; capas exibidas sao graficos genericos, nao capas de jogos. Recursos online e biblioteca continuam pendentes.
+- Um usuario relatou que 0.1.0 funcionou, sem plataforma ou teste especificados. 0.2.0 ainda nao foi testada em PPSSPP pela equipe de desenvolvimento.
+
 ## 0.1.0 — experimental (2026-12-15)
 
 - Estrutura inicial em C para PSPSDK e empacotamento EBOOT.PBP.

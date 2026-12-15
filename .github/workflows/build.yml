@@ -17,8 +17,12 @@ jobs:
         run: make
       - name: Validate PBP structure
         run: python3 tools/validate_pbp.py EBOOT.PBP
+      - name: Package and verify installation ZIP
+        run: python3 tools/package.py
       - uses: actions/upload-artifact@v4
         with:
           name: nexus-psp-eboot
-          path: EBOOT.PBP
+          path: |
+            EBOOT.PBP
+            NexusPSP.zip
           if-no-files-found: error
