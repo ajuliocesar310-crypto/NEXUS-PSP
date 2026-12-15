@@ -6,6 +6,7 @@
 #include "catalog.h"
 #include "font.h"
 #include "logo.h"
+#include "update.h"
 
 PSP_MODULE_INFO("Nexus PSP", 0, 1, 0);
 PSP_MAIN_THREAD_ATTR(PSP_THREAD_ATTR_USER);
@@ -102,7 +103,17 @@ static void header(void) {
     rect(0,0,480,46,RGB(3,11,23)); logo(6,3);
     text(87,4,"Nexus PSP",WHITE,1,150);
     text(88,27,"Seu universo PSP, em um só lugar.",MUTED,0,260);
-    text(417,16,"Offline",ACCENT,0,58);
+    {
+        UpdateState state=update_state();
+        char label[40],ver[16];
+        if (state==UPDATE_CHECKING) snprintf(label,sizeof(label),"Buscando atualização...");
+        else if (state==UPDATE_CURRENT) snprintf(label,sizeof(label),"Versão atualizada");
+        else if (state==UPDATE_AVAILABLE) {
+            update_version_text(ver,sizeof(ver));
+            snprintf(label,sizeof(label),"Atualização: %s",ver);
+        } else snprintf(label,sizeof(label),"Sem consulta online");
+        text(315,12,label,state==UPDATE_AVAILABLE?ACCENT:MUTED,0,160);
+    }
     rect(0,45,480,1,RGB(35,89,130));
 }
 static void sidebar(int category) {
@@ -207,11 +218,15 @@ static void draw(int category,int selected,int detail) {
 int main(void) {
     SceCtrlData pad; unsigned int previous=0,pressed;
     int category=5,selected=0,detail=0,dirty=1;
+    UpdateState last_update=UPDATE_CHECKING;
     setup_callbacks();
     sceDisplaySetMode(0,480,272);
     sceDisplaySetFrameBuf((void *)0x04000000,STRIDE,PSP_DISPLAY_PIXEL_FORMAT_8888,PSP_DISPLAY_SETBUF_IMMEDIATE);
     sceCtrlSetSamplingCycle(0); sceCtrlSetSamplingMode(PSP_CTRL_MODE_DIGITAL);
+    update_start();
     while (1) {
+        UpdateState current_update=update_state();
+        if (current_update!=last_update) { last_update=current_update; dirty=1; }
         if (dirty) { draw(category,selected,detail); dirty=0; }
         sceDisplayWaitVblankStart(); sceCtrlPeekBufferPositive(&pad,1);
         pressed=pad.Buttons & ~previous; previous=pad.Buttons;

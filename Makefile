@@ -1,9 +1,9 @@
 TARGET = nexuspsp
-OBJS = src/main.o src/catalog.o
+OBJS = src/main.o src/catalog.o src/update.o src/version.o
 CFLAGS = -O2 -G0 -Wall -Wextra
 CXXFLAGS = $(CFLAGS) -fno-exceptions -fno-rtti
 ASFLAGS = $(CFLAGS)
-LIBS = -lpspdebug -lpspdisplay -lpspctrl
+LIBS = -lpspdebug -lpspdisplay -lpspctrl -lpsphttp -lpspssl -lpspnet_apctl -lpspnet_inet -lpspnet -lpsputility
 EXTRA_TARGETS = EBOOT.PBP
 PSP_EBOOT_TITLE = Nexus PSP
 PSP_EBOOT_ICON = assets/icon0.png

@@ -25,3 +25,8 @@
 ### Limitações e testes
 
 Capas, rede, downloads, instalação, favoritos persistentes e biblioteca não foram implementados. Não há testes de inicialização ou navegação no PPSSPP disponíveis nesta revisão até serem executados e documentados. O build e a verificação estrutural foram aprovados no GitHub Actions. Inicialização e navegação não foram testadas em emulador.
+
+## Em desenvolvimento — consulta experimental de atualização
+
+- Primeira etapa: comparação de versão em segundo plano e aviso no cabeçalho, sem download nem instalação.
+- Parser de versão testado localmente. Rede, TLS e inicialização no PPSSPP ainda não foram testados.
