@@ -1,6 +1,6 @@
 # Histórico de alterações
 
-## Não lançado — candidata experimental 0.1.0
+## 0.1.0 — experimental (2026-12-15)
 
 - Estrutura inicial em C para PSPSDK e empacotamento EBOOT.PBP.
 - Interface textual navegável, oito categorias, catálogo fictício offline e detalhes.
@@ -9,4 +9,4 @@
 
 ### Limitações e testes
 
-Capas, rede, downloads, instalação, favoritos persistentes e biblioteca não foram implementados. Não há testes de inicialização ou navegação no PPSSPP disponíveis nesta revisão até serem executados e documentados. Build e validação dependem do resultado do CI.
+Capas, rede, downloads, instalação, favoritos persistentes e biblioteca não foram implementados. Não há testes de inicialização ou navegação no PPSSPP disponíveis nesta revisão até serem executados e documentados. O build e a verificação estrutural foram aprovados no GitHub Actions. Inicialização e navegação não foram testadas em emulador.
