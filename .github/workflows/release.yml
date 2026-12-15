@@ -1,6 +1,9 @@
 name: Publish experimental release
 on:
   workflow_dispatch:
+  push:
+    branches: [arena/1be69006-nexus-psp]
+    paths: [release/v0.1.0.md]
 permissions:
   contents: write
 jobs:
