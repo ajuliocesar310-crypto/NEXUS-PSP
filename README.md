@@ -1,101 +1,45 @@
-# 🎮 Nexus PSP
+# Nexus PSP
 
-### Seu universo PSP, em um só lugar.
+**Seu universo PSP, em um só lugar.**
 
-A **Nexus PSP** é uma loja digital homebrew desenvolvida para funcionar diretamente no emulador PPSSPP. Seu objetivo é reunir jogos independentes, aplicativos e demos de PSP em uma plataforma simples, organizada e acessível.
+Aplicativo homebrew para PSP, projetado para ser executado a partir da lista de jogos do PPSSPP. O objetivo futuro é uma loja de conteúdo autorizado; não é um aplicativo Android, site ou extensão do menu nativo do emulador.
 
-Inspirada na interface clássica XMB do PlayStation Portable, a Nexus PSP combina nostalgia com funcionalidades modernas.
+## Estado atual: protótipo experimental em desenvolvimento
 
----
+- Menu textual leve inspirado no XMB, com oito categorias e detalhes de itens.
+- Catálogo offline compilado, contendo **apenas exemplos fictícios**, sem arquivos de jogos ou direitos de distribuição associados. Novidades reúne esses exemplos, não notícias reais.
+- Favoritos e biblioteca são telas identificadas como pendentes. Capas, configurações, pesquisa, catálogo online, download, verificação e instalação **não estão implementados**. Não há conexão de rede.
+- `catalog/example.json` é uma proposta de formato para o futuro; o aplicativo ainda não a lê.
 
-## ✨ Funcionalidades
+A execução e navegação em PPSSPP para Android e Windows ainda não foram testadas. Compatibilidade com PSP físico também não foi testada. Consulte a release correspondente para resultados específicos; não há garantia de funcionamento até o teste real.
 
-- 🎮 Catálogo de jogos homebrew.
-- 🖼️ Capas, imagens e descrições.
-- 📚 Biblioteca de jogos.
-- ⭐ Sistema de favoritos.
-- 🔎 Pesquisa e categorias.
-- 📥 Gerenciador de downloads.
-- 📊 Progresso dos downloads.
-- 🌐 Catálogo online.
-- 🔄 Atualizações frequentes.
+## Controles
 
-*As funcionalidades serão implementadas gradualmente.*
+Esquerda/direita selecionam a categoria; cima/baixo selecionam o item; X abre detalhes e O volta. Use o comando do emulador para sair.
 
-## 🎨 Identidade visual
+## Instalação quando houver build disponível
 
-- Interface inspirada no PSP original.
-- Fundo azul com ondas.
-- Navegação intuitiva.
-- Animações e transições.
-- Compatibilidade com controles do PPSSPP.
+1. Baixe `EBOOT.PBP` da release oficial ou do artefato do GitHub Actions para a revisão desejada.
+2. Copie-o para `PSP/GAME/NEXUSPSP/EBOOT.PBP` na pasta de armazenamento utilizada pelo PPSSPP.
+3. Abra a lista de jogos do PPSSPP e selecione Nexus PSP.
 
-## 📱 Compatibilidade
+Um artefato de CI é uma compilação de desenvolvimento, não uma release oficial.
 
-O projeto tem como objetivo funcionar no:
+## Compilação
 
-- PPSSPP para Android.
-- PPSSPP para Windows.
-- PSP real, quando tecnicamente compatível e testado.
+Instale PSPDEV/PSPSDK e disponibilize `psp-config` e as ferramentas PSP no `PATH`. Na raiz execute:
 
-## 🛠️ Tecnologias
+```sh
+make
+python3 tools/validate_pbp.py EBOOT.PBP
+```
 
-- C / C++
-- PSPSDK
-- PSPDEV
-- GitHub
-- GitHub Actions
+O verificador inspeciona cabeçalho, offsets, PARAM.SFO e assinatura do executável, mas não prova que o programa inicia. O workflow `PSP build` usa a imagem oficial `pspdev/pspdev`, valida o arquivo e publica um artefato de CI. Uma release oficial só deve ser publicada após build bem-sucedido e documentação honesta dos testes e limitações. Consulte [CONTRIBUTING.md](CONTRIBUTING.md).
 
-## 📦 Instalação
+## Organização
 
-Quando houver uma versão compilada disponível:
+`src/` contém interface e catálogo; `catalog/` documenta a proposta online; `tools/` contém o verificador PBP; `.github/workflows/` automatiza a compilação. Histórico em [CHANGELOG.md](CHANGELOG.md).
 
-1. Baixe o arquivo `EBOOT.PBP` na seção Releases.
-2. No armazenamento do dispositivo, crie a pasta:
+## Conteúdo e licença
 
-   `PSP/GAME/NEXUSPSP/`
-
-3. Coloque o `EBOOT.PBP` dentro dela.
-4. Abra o PPSSPP.
-5. Acesse Jogos e execute a Nexus PSP.
-
-## 🚀 Versões
-
-O projeto utiliza versionamento semântico.
-
-| Versão | Descrição |
-|---|---|
-| 0.1.0 | Primeira versão em desenvolvimento |
-| 0.2.0 | Melhorias e novas funcionalidades |
-| 1.0.0 | Primeira versão estável |
-
-Consulte a aba **Releases** para acompanhar os lançamentos.
-
-Cada versão deverá apresentar novidades, melhorias, correções de bugs, problemas conhecidos e arquivos compilados quando disponíveis.
-
-## 📝 Histórico de alterações
-
-Consulte o arquivo [CHANGELOG.md](CHANGELOG.md).
-
-## 📥 Downloads
-
-Todas as versões oficiais serão disponibilizadas na seção:
-
-**GitHub Releases**
-
-Cada lançamento incluirá os arquivos necessários para instalação, quando disponíveis.
-
-## ⚠️ Aviso legal
-
-A Nexus PSP é um projeto independente, sem afiliação oficial com Sony, PlayStation ou PPSSPP.
-
-A plataforma é destinada à distribuição de homebrews, demos e conteúdos autorizados por seus respectivos criadores ou titulares.
-
-## 💙 Nossa missão
-
-Criar um espaço para descobrir, explorar e aproveitar novos conteúdos no universo PSP.
-
----
-
-### NEXUS PSP
-**Discover. Download. Play.** 🎮
+O código está sob [MIT](LICENSE). Apenas conteúdo legalmente redistribuível ou autorizado deve integrar o catálogo real; direitos de terceiros não são concedidos por esta licença. Nexus PSP é independente e não é afiliado à Sony ou ao PPSSPP.

@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "items": [
+    {
+      "name": "Exemplo ficticio",
+      "description": "Apenas para ilustrar o formato; nao e distribuido.",
+      "category": "homebrew",
+      "cover_url": null,
+      "version": "0.0.0",
+      "size_bytes": 0,
+      "author": "Nexus PSP",
+      "download_url": null,
+      "sha256": null
+    }
+  ]
+}

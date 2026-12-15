@@ -1,0 +1,6 @@
+*.o
+*.elf
+*.prx
+*.sfo
+EBOOT.PBP
+*.zip
